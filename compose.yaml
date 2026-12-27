@@ -1,0 +1,26 @@
+services:
+  app:
+    build: .
+    environment:
+      PUBLIC_ORIGIN: https://${SITE_DOMAIN:?Set SITE_DOMAIN in .env}
+      ROOM_IDLE_MS: ${ROOM_IDLE_MS:-1800000}
+      RECONNECT_MS: ${RECONNECT_MS:-45000}
+    init: true
+    read_only: true
+    tmpfs: [/tmp]
+    restart: unless-stopped
+  edge:
+    image: caddy:2-alpine
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+volumes:
+  tls_data:
+  caddy_config:
